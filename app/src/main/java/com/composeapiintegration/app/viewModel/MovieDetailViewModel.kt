@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.composeapiintegration.app.App
 import com.composeapiintegration.app.R
 import com.composeapiintegration.app.model.MovieDetailModel
 import com.composeapiintegration.app.repositories.MovieDetailRepository
@@ -43,39 +42,44 @@ class MovieDetailViewModel(application: Application) : AndroidViewModel(applicat
             detailUser.value = MovieDetailRequestModel(movieID.value!!)
 
             CoroutineScope(Dispatchers.IO).launch {
-                val response = MovieDetailRepository.movieDetails(detailUser.value!!, Utils.api_key)
+                try {
+                    val response = MovieDetailRepository.movieDetails(detailUser.value!!, Utils.api_key)
 
-                withContext(Dispatchers.Main) {
+                    withContext(Dispatchers.Main) {
+                        movieDetailModel = response.body()
 
-                    movieDetailModel = response.body()
-
-                    if (response.isSuccessful) {
-                        when (response.code()) {
-                            200 -> {
-                                if (response.body() != null) {
-                                    movieDetailResponse.value = movieDetailModel
-
-                                }
-                            }
-                        }
-                    } else
-                        when (response.code()) {
-                            401 -> {
-                                try {
-                                    val errorBody = response.errorBody()!!.string()
-                                    val gson = Gson()
-
-                                    movieDetailModel = gson.fromJson(errorBody, MovieDetailModel::class.java)
-                                    if (errorBody.contains("status_message")) {
-                                        setError(movieDetailModel!!.statusMessage)
+                        if (response.isSuccessful) {
+                            when (response.code()) {
+                                200 -> {
+                                    if (response.body() != null) {
+                                        movieDetailResponse.value = movieDetailModel
                                     }
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
                                 }
                             }
-                            500 -> setError(R.string.server_error)
-                            else -> setError(R.string.something_went_wrong)
+                        } else {
+                            when (response.code()) {
+                                401 -> {
+                                    try {
+                                        val errorBody = response.errorBody()!!.string()
+                                        val gson = Gson()
+                                        movieDetailModel = gson.fromJson(errorBody, MovieDetailModel::class.java)
+                                        if (errorBody.contains("status_message")) {
+                                            setError(movieDetailModel!!.statusMessage)
+                                        }
+                                    } catch (e: IOException) {
+                                        e.printStackTrace()
+                                    }
+                                }
+                                500 -> setError(R.string.server_error)
+                                else -> setError(R.string.something_went_wrong)
+                            }
                         }
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        setError(R.string.something_went_wrong)
+                        e.printStackTrace()
+                    }
                 }
             }
         }
@@ -86,7 +90,7 @@ class MovieDetailViewModel(application: Application) : AndroidViewModel(applicat
      * */
     private fun setError(text: Any) {
         if (text is Int)
-            errorMessage.postValue(getApplication<App>().getString(text))
+            errorMessage.postValue(getApplication<Application>().getString(text))
         else
             errorMessage.postValue(text.toString())
     }

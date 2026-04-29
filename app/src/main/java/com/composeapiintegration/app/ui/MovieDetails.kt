@@ -2,13 +2,24 @@ package com.composeapiintegration.app.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.*
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -19,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.composeapiintegration.app.R
 
 /**This  file & Function  displays movies detail screen**/
@@ -32,212 +44,126 @@ fun DisplayMoviesDetails(
     languages: String,
     productionCompanies: String,
     description: String,
+    backdropPath: String,
+    posterPath: String
 ) {
 
     /**This composable is parent contianer for displaying details screen**/
-    Box(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .background(Color.White)
-            .verticalScroll(rememberScrollState(), true, reverseScrolling = false)
+            .fillMaxSize()
+            .background(MaterialTheme.colors.background)
+            .verticalScroll(rememberScrollState())
     ) {
         /*This is Image composable to display main background image*/
-        Image(
-            painter = painterResource(id = R.drawable.androidicon),
+        AsyncImage(
+            model = "https://image.tmdb.org/t/p/w500" + backdropPath,
             contentDescription = "Background Main",
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
-                .clip(shape = CircleShape),
-            contentScale = ContentScale.Crop
+                .height(250.dp),
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(id = R.drawable.androidicon),
+            error = painterResource(id = R.drawable.androidicon)
         )
-        /**This composable is parent contianer for displaying details components**/
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 230.dp)
-        ) {
-            MovieDetails(
-                rating, releaseDate, genres, languages, productionCompanies, description
-            )
-        }
-        /**This composable is parent contianer for displaying movie image & movie Title**/
-
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(
+        
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Row(
                 modifier = Modifier
-                    .height(IntrinsicSize.Max)
-                    .width(IntrinsicSize.Max)
-                    .offset(x = 60.dp, y = 165.dp)
-
+                    .fillMaxWidth()
+                    .offset(y = (-40).dp),
+                verticalAlignment = Alignment.Bottom
             ) {
-                Row {
-                    /**This is Image composable for movie icon**/
-                    Image(
-                        painter = painterResource(id = R.drawable.movieicon),
-                        contentDescription = "Image_background",
-                        Modifier
-                            .background(Color.White)
-                            .height(120.dp)
-                            .width(60.dp)
-                            .shadow(8.dp)
-                            .clip(shape = RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                    Spacer(modifier = Modifier.width(20.dp))
+                /**This is Image composable for movie icon**/
+                AsyncImage(
+                    model = "https://image.tmdb.org/t/p/w500" + posterPath,
+                    contentDescription = "Movie Poster",
+                    Modifier
+                        .size(width = 100.dp, height = 150.dp)
+                        .shadow(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colors.surface),
+                    contentScale = ContentScale.Crop,
+                    placeholder = painterResource(id = R.drawable.movieicon),
+                    error = painterResource(id = R.drawable.movieicon)
+                )
+                
+                Spacer(modifier = Modifier.width(16.dp))
+                
+                Column(modifier = Modifier.padding(bottom = 8.dp)) {
                     /**This is Text composable for displaying movie Name text**/
                     Text(
                         text = movieName,
-                        style = MaterialTheme.typography.h1,
+                        style = MaterialTheme.typography.h6,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = Color.Black,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .padding(top = 90.dp)
-                            .width(200.dp),
-                        maxLines = 2
-
+                        color = MaterialTheme.colors.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(id = R.drawable.likeicon),
+                            contentDescription = "Rating",
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = rating.toString(),
+                            style = MaterialTheme.typography.body1,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colors.onSurface
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    Text(
+                        text = releaseDate,
+                        style = MaterialTheme.typography.body1,
+                        color = MaterialTheme.colors.onSurface
                     )
                 }
-
             }
         }
+
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .offset(y = (-20).dp)
+        ) {
+            DetailItem(label = "Genres :", value = genres)
+            DetailItem(label = "Languages :", value = languages)
+            DetailItem(label = "Production Companies :", value = productionCompanies)
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Text(
+                text = description,
+                style = MaterialTheme.typography.body2,
+                color = Color.Gray,
+                lineHeight = 20.sp
+            )
+        }
     }
 }
-
-
-/**This Function is containing design for displaying movie detail items in movie detail screen**/
 
 @Composable
-fun MovieDetails(
-    rating: Double,
-    releaseDate: String,
-    genres: String,
-    languages: String,
-    productionCompanies: String,
-    description: String
-) {
-    /**This is container parent to align items vertically**/
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(all = 8.dp)
-            .background(Color.White)
-            .padding(top = 50.dp)
-    ) {
-
-        /**This is container  to align items horizontally**/
-
-        Row(modifier = Modifier.padding(top = 20.dp)) {
-
-            /**This is spacer composable for applying space**/
-            Spacer(modifier = Modifier.width(50.dp))
-
-            /**This is Image composable for like icon**/
-            Image(
-                painter = painterResource(id = R.drawable.likeicon),
-                contentDescription = "Like Icon",
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-
-            /**This is Text composable for displaying rating text**/
-            Text(
-                text = rating.toString(),
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 15.sp,
-                color = Color.LightGray,
-            )
-            Spacer(modifier = Modifier.width(30.dp))
-
-            /**This is Text composable for displaying releaseDate text**/
-            Text(
-                text = releaseDate,
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 18.sp,
-                color = Color.Gray,
-            )
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Row {
-            Spacer(modifier = Modifier.width(10.dp))
-
-            /**This is Text composable for displaying Genres text title**/
-            Text(
-                text = "Genres :",
-                style = MaterialTheme.typography.caption,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = Color.Black,
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-
-            /**This is Text composable for displaying Genres text **/
-            Text(
-                text = genres,
-                style = MaterialTheme.typography.caption,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = Color.Black,
-            )
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Row {
-            Spacer(modifier = Modifier.width(10.dp))
-            /*This is Text composable for displaying languages text title*/
-            Text(
-                text = "Languages :",
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 15.sp,
-                color = Color.Gray,
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-
-            /**This is Text composable for displaying languages text **/
-            Text(
-                text = languages,
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 15.sp,
-                color = Color.Gray,
-            )
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Row {
-            Spacer(modifier = Modifier.width(10.dp))
-
-            /**This is Text composable for displaying Production  Companies text title**/
-            Text(
-                text = "Production  Companies :",
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 15.sp,
-                color = Color.Gray,
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-
-            /**This is Text composable for displaying Production  Companies text **/
-            Text(
-                text = productionCompanies,
-                style = MaterialTheme.typography.subtitle2,
-                fontSize = 15.sp,
-                color = Color.Gray,
-            )
-        }
-        Spacer(modifier = Modifier.height(40.dp))
-
-        /**This is Text composable for displaying description text **/
+fun DetailItem(label: String, value: String) {
+    Row(modifier = Modifier.padding(vertical = 4.dp)) {
         Text(
-            text = description,
-            style = MaterialTheme.typography.h6,
-            fontSize = 14.sp,
-            color = Color.Gray,
-            modifier = Modifier
-                .padding(start = 13.dp)
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
+            text = label,
+            style = MaterialTheme.typography.body2,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colors.onSurface
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.body2,
+            color = Color.Gray
         )
     }
-
 }
-

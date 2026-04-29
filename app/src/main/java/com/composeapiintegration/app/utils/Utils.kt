@@ -10,7 +10,7 @@ class Utils {
 
     companion object {
 
-        const val api_key = "c9856d0cb57c3f14bf75bdc6c063b8f3"
+        const val api_key = "YOUR_API_KEY_HERE"
 
         /**
          * this function is use for Toast
