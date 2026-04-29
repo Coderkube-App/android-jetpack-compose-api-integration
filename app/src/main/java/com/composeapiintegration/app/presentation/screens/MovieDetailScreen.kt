@@ -1,18 +1,8 @@
-package com.composeapiintegration.app.ui
+package com.composeapiintegration.app.presentation.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,32 +22,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.composeapiintegration.app.R
+import com.composeapiintegration.app.core.constants.AppConstants
+import com.composeapiintegration.app.domain.entities.MovieDetailEntity
 
-/**This  file & Function  displays movies detail screen**/
 @Composable
-fun DisplayMoviesDetails(
-    movieId: Int,
-    movieName: String,
-    releaseDate: String,
-    rating: Double,
-    genres: String,
-    languages: String,
-    productionCompanies: String,
-    description: String,
-    backdropPath: String,
-    posterPath: String
-) {
-
-    /**This composable is parent contianer for displaying details screen**/
+fun MovieDetailScreen(movie: MovieDetailEntity) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background)
             .verticalScroll(rememberScrollState())
     ) {
-        /*This is Image composable to display main background image*/
         AsyncImage(
-            model = "https://image.tmdb.org/t/p/w500" + backdropPath,
+            model = AppConstants.IMAGE_BASE_URL + movie.backdropPath,
             contentDescription = "Background Main",
             modifier = Modifier
                 .fillMaxWidth()
@@ -74,9 +51,8 @@ fun DisplayMoviesDetails(
                     .offset(y = (-40).dp),
                 verticalAlignment = Alignment.Bottom
             ) {
-                /**This is Image composable for movie icon**/
                 AsyncImage(
-                    model = "https://image.tmdb.org/t/p/w500" + posterPath,
+                    model = AppConstants.IMAGE_BASE_URL + movie.posterPath,
                     contentDescription = "Movie Poster",
                     Modifier
                         .size(width = 100.dp, height = 150.dp)
@@ -91,9 +67,8 @@ fun DisplayMoviesDetails(
                 Spacer(modifier = Modifier.width(16.dp))
                 
                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                    /**This is Text composable for displaying movie Name text**/
                     Text(
-                        text = movieName,
+                        text = movie.title,
                         style = MaterialTheme.typography.h6,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colors.onSurface,
@@ -111,7 +86,7 @@ fun DisplayMoviesDetails(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = rating.toString(),
+                            text = movie.voteAverage.toString(),
                             style = MaterialTheme.typography.body1,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colors.onSurface
@@ -121,7 +96,7 @@ fun DisplayMoviesDetails(
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     Text(
-                        text = releaseDate,
+                        text = movie.releaseDate,
                         style = MaterialTheme.typography.body1,
                         color = MaterialTheme.colors.onSurface
                     )
@@ -134,14 +109,14 @@ fun DisplayMoviesDetails(
                 .padding(horizontal = 16.dp)
                 .offset(y = (-20).dp)
         ) {
-            DetailItem(label = "Genres :", value = genres)
-            DetailItem(label = "Languages :", value = languages)
-            DetailItem(label = "Production Companies :", value = productionCompanies)
+            DetailItem(label = "Genres :", value = movie.genres.joinToString(", "))
+            DetailItem(label = "Languages :", value = movie.languages.joinToString(", "))
+            DetailItem(label = "Production Companies :", value = movie.productionCompanies.joinToString(", "))
             
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = description,
+                text = movie.overview,
                 style = MaterialTheme.typography.body2,
                 color = Color.Gray,
                 lineHeight = 20.sp
